@@ -39,8 +39,11 @@ let
         usermod -a -G wheel $LIMA_CIDATA_USER
         usermod -a -G users $LIMA_CIDATA_USER
 
-        echo "fix symlink for /bin/bash"
-        ln -fs /run/current-system/sw/bin/bash /bin/bash
+        ${lib.optionalString (!config.services.envfs.enable) ''
+          # Lima expects /bin/bash in the guest. envfs already provides it, and makes /bin read-only.
+          echo "fix symlink for /bin/bash"
+          ln -fs /run/current-system/sw/bin/bash /bin/bash
+        ''}
 
         # Create authorized_keys
         LIMA_CIDATA_SSHDIR="$LIMA_CIDATA_HOME"/.ssh
